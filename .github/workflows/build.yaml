@@ -28,8 +28,8 @@ jobs:
       - run: npm ci
       - name: Verify release version
         env:
-          GITHUB_REF_NAME: ${{ inputs.release_tag || github.ref_name }}
-        run: node scripts/verify-release.cjs
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: GITHUB_REF_NAME="$RELEASE_TAG" node scripts/verify-release.cjs
       - run: npm run check
       - name: Checksum
         working-directory: dist
