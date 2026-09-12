@@ -6,6 +6,7 @@ name: Validate
 # after that PR is merged this workflow will be green again.
 
 on:
+  workflow_dispatch:
   push:
   pull_request:
   schedule:

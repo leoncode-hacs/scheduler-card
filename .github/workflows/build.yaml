@@ -1,6 +1,12 @@
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing version tag to build and publish
+        required: true
+        type: string
   push:
     tags:
       - 'v*.*.*'
@@ -13,12 +19,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
       - name: Verify release version
+        env:
+          GITHUB_REF_NAME: ${{ inputs.release_tag || github.ref_name }}
         run: node scripts/verify-release.cjs
       - run: npm run check
       - name: Checksum
@@ -27,9 +37,10 @@ jobs:
       - name: Publish release for HACS
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: >-
-          gh release create "$GITHUB_REF_NAME"
+          gh release create "$RELEASE_TAG"
           dist/scheduler-card.js dist/SHA256SUMS
           --verify-tag
-          --title "LeonCode Scheduler Card $GITHUB_REF_NAME"
+          --title "LeonCode Scheduler Card $RELEASE_TAG"
           --notes-file RELEASE_NOTES.md
