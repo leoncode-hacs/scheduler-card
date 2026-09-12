@@ -1,3 +1,4 @@
+import { entityDisplayContextChanged } from "./data/format/compute_entity_display";
 import { css, html, LitElement, PropertyValues } from "lit";
 import { loadHaForm } from './lib/load_ha_form';
 import { customElement, property, state } from "lit/decorators";
@@ -125,6 +126,16 @@ export class SchedulerCard extends LitElement {
     ) {
       this.translationsLoaded = true;
       return true;
+    }
+
+    if (entityDisplayContextChanged(oldHass, this.hass)) return true;
+
+    // Target names can change without any change to the schedule switch.
+    if (oldHass && this.schedules) {
+      const targetIds = this.schedules.flatMap(schedule => schedule.entries.flatMap(entry =>
+        entry.slots.flatMap(slot => slot.actions.flatMap(action => [action.target?.entity_id || []].flat()))
+      ));
+      if (targetIds.some(id => oldHass.states[id]?.attributes.friendly_name !== this.hass.states[id]?.attributes.friendly_name)) return true;
     }
 
     //only reload card if a schedule entity has changed
@@ -430,12 +441,12 @@ export class SchedulerCard extends LitElement {
 (window as any).customCards = (window as any).customCards || [];
 (window as any).customCards.push({
   type: 'scheduler-card',
-  name: 'Scheduler Card',
-  description: 'Card to manage schedule entities made with scheduler-component.',
+  name: 'LeonCode Scheduler Card',
+  description: 'Schedule entities with automatic area names. Based on scheduler-card by nielsfaber.',
 });
 
 console.info(
-  `%c  SCHEDULER-CARD  \n%c  Version: ${CARD_VERSION.padEnd(7, ' ')}`,
+  `%c  LEONCODE SCHEDULER-CARD  \n%c  Version: ${CARD_VERSION.padEnd(7, ' ')}`,
   'color: orange; font-weight: bold; background: black',
   'color: white; font-weight: bold; background: dimgray'
 );

@@ -1,6 +1,6 @@
 import { css, html, LitElement, nothing, PropertyValues, TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators";
-import { computeDomain, friendlyName } from "../lib/entity";
+import { computeDomain } from "../lib/entity";
 import { matchPattern } from "../lib/patterns";
 import { HomeAssistant } from "../lib/types";
 import { fireEvent } from "../lib/fire_event";
@@ -11,6 +11,8 @@ import { DEFAULT_INCLUDED_DOMAINS } from "../const";
 import { HassEntity } from "home-assistant-js-websocket";
 import { hassLocalize } from "../localize/hassLocalize";
 import { entityIncludedByConfig } from "../data/actions/entity_included_by_config";
+
+import { computeEntityDisplay } from "../data/format/compute_entity_display";
 
 import './scheduler-chip-set';
 
@@ -120,6 +122,9 @@ export class SchedulerEntityPicker extends LitElement {
   };
 
   protected render(): TemplateResult {
+    // HA pickers cache labels by callback identity. A fresh snapshot updates an
+    // open popup and the selected field when names or area registries change.
+    const items = this._filteredItems();
     return html`
       ${this.renderChips()}
 
@@ -132,10 +137,10 @@ export class SchedulerEntityPicker extends LitElement {
         .autofocus=${this.autofocus}
         .notFoundLabel=${hassLocalize("ui.components.combo-box.no_match", this.hass)}
         .value=${this.multiple ? "" : this.value}
-        .valueRenderer=${this._valueRenderer}
+        .valueRenderer=${(value: string | string[]) => this._valueRenderer(value)}
         .rowRenderer=${this._rowRenderer}
         .disabled=${this.disabled}
-        .getItems=${this._filteredItems}
+        .getItems=${() => items}
         .searchKeys=${SEARCH_KEYS}
         .searchLabel=${hassLocalize("ui.dialogs.quick-bar.filter_placeholder", this.hass)}
         @value-changed=${this._valueChanged}
@@ -236,12 +241,11 @@ export class SchedulerEntityPicker extends LitElement {
 
   private _parseEntityItem(entityId: string) {
     const customConfig = Object.entries(this.config?.customize || {}).filter(([k, _v]) => matchPattern(k, entityId)).map(([_k, v]) => v);
-    const customEntityName = customConfig.find(e => 'name' in e)?.name;
     const customEntityIcon = customConfig.find(e => 'icon' in e)?.icon;
 
     return <PickerComboBoxItem>{
       id: entityId,
-      primary: customEntityName || friendlyName(entityId, this.hass.states[entityId]?.attributes),
+      primary: computeEntityDisplay(entityId, this.hass, this.config?.customize),
       secondary: entityId,
       icon: customEntityIcon
     };

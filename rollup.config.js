@@ -11,10 +11,10 @@ const plugins = [
   commonjs({
     include: 'node_modules/**',
   }),
-  typescript(),
+  typescript({ include: ['**/*.ts', '**/*.tsx'] }),
   json(),
   visualizer(),
-  terser(),
+  terser({ numWorkers: 2 }),
 ];
 
 export default [

@@ -1,3 +1,4 @@
+import { entityDisplayContextChanged } from "../data/format/compute_entity_display";
 import { mdiArrowLeft, mdiClose, mdiCogOutline } from "@mdi/js";
 import { LitElement, PropertyValues, html } from "lit";
 import { customElement, property, state } from "lit/decorators";
@@ -55,7 +56,10 @@ export class DialogSchedulerEditor extends LitElement {
   }
 
   shouldUpdate(changedProps: PropertyValues) {
-    if (changedProps.size == 1 && changedProps.has('hass') && isDefined(this.hass)) return false;
+    if (changedProps.size == 1 && changedProps.has('hass') && isDefined(this.hass)) {
+      const previous = changedProps.get('hass') as HomeAssistant | undefined;
+      return entityDisplayContextChanged(previous, this.hass) || previous?.states !== this.hass.states;
+    }
     return true;
   }
 

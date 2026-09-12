@@ -1,25 +1,28 @@
 {
-  "name": "scheduler-card",
-  "version": "4.0.19",
-  "description": "Scheduler card for Lovelace",
+  "name": "leoncode-scheduler-card",
+  "version": "4.1.0",
+  "description": "LeonCode Scheduler Card for Home Assistant with automatic area names",
   "main": "dist/scheduler-card.js",
   "scripts": {
-    "build": "npm run lint && npm run format && npm run rollup",
+    "build": "npm run typecheck && npm run rollup",
     "rollup": "rollup -c",
     "lint": "eslint src/**/*.ts --fix",
     "format": "prettier --write '**/*.ts'",
-    "start": "rollup -c --watch"
+    "start": "rollup -c --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.*",
+    "check": "npm run build && npm test"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nielsfaber/scheduler-card.git"
+    "url": "git+https://github.com/leoncode-hacs/scheduler-card.git"
   },
   "author": "nielsfaber",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/nielsfaber/scheduler-card/issues"
+    "url": "https://github.com/leoncode-hacs/scheduler-card/issues"
   },
-  "homepage": "https://github.com/nielsfaber/scheduler-card#readme",
+  "homepage": "https://github.com/leoncode-hacs/scheduler-card#readme",
   "dependencies": {
     "@formatjs/intl-utils": "^3.8.4",
     "@mdi/js": "^7.4.47",
@@ -42,6 +45,10 @@
   "devDependencies": {
     "@parcel/transformer-inline-string": "^2.8.3",
     "@rollup/plugin-dynamic-import-vars": "^2.1.2",
+    "happy-dom": "20.14.5",
     "parcel": "^2.8.3"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

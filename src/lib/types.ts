@@ -94,6 +94,10 @@ export interface HomeAssistant {
   connection: Connection;
   connected: boolean;
   states: HassEntities;
+  // Frontend display registries may arrive after the first state update.
+  entities?: Record<string, { area_id?: string | null; device_id?: string | null }>;
+  devices?: Record<string, { area_id?: string | null }>;
+  areas?: Record<string, { name: string }>;
   services: HassServices;
   config: HassConfig;
   themes: Themes;

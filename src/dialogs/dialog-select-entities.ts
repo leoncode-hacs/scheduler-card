@@ -7,12 +7,12 @@ import { styleMap } from 'lit/directives/style-map';
 import { localize } from '../localize/localize';
 import { HomeAssistant } from '../lib/types';
 import { computeConditionDomains } from '../data/compute_condition_domains';
-import { computeDomain, friendlyName } from '../lib/entity';
+import { computeDomain } from '../lib/entity';
 import { computeEntityIcon } from '../data/format/compute_entity_icon';
 import { hassLocalize } from '../localize/hassLocalize';
 import { CardConfig, CustomConfig } from '../types';
 import { fetchItems } from '../data/store/fetch_items';
-import { computeEntityDisplay } from '../data/format/compute_entity_display';
+import { computeEntityDisplay, entityDisplayContextChanged } from '../data/format/compute_entity_display';
 
 export type DialogSelectEntitiesParams = {
   cancel: () => void;
@@ -61,7 +61,7 @@ const computeEntitiesForDomain = (domain: string, customize: CustomConfig | unde
 
     let entityList = entities.map((e): listItem => ({
       key: e,
-      name: friendlyName(e, hass.states[e]?.attributes),
+      name: computeEntityDisplay(e, hass, customize),
       description: "",
       icon: computeEntityIcon(e, customize, hass)
     }));
@@ -122,6 +122,13 @@ export class DialogSelectEntities extends LitElement {
   }
 
   shouldUpdate(changedProps: PropertyValues) {
+    if (changedProps.has('hass')) {
+      const previous = changedProps.get('hass') as HomeAssistant | undefined;
+      if (entityDisplayContextChanged(previous, this.hass) || previous?.states !== this.hass.states) {
+        this.loadOptions();
+        return true;
+      }
+    }
     if (
       changedProps.has('_params')
       || changedProps.has('expandedGroups')
