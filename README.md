@@ -128,6 +128,9 @@ For a release, update the version in `package.json`, `package-lock.json` and
 `dist/scheduler-card.js` with the source changes. Push a matching `vMAJOR.MINOR.PATCH`
 tag. The Release workflow verifies version agreement, rebuilds and tests, and
 publishes `scheduler-card.js` plus `SHA256SUMS` as GitHub release assets.
+If a tag event does not start the workflow, run **Actions → Release → Run workflow**
+on `main` and enter the existing release tag. The workflow checks out and tests
+that exact tag before publishing. Never reuse a version that has been released.
 
 CI tests use a simulated DOM. They do not replace checking real Home Assistant
 pickers, dialogs and the installed HACS resource after installation.
