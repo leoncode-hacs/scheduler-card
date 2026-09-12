@@ -1,0 +1,11 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const pkg = require('../package.json');
+const lock = require('../package-lock.json');
+const tag = process.env.GITHUB_REF_NAME;
+assert.match(tag, /^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
+assert.equal(tag, `v${pkg.version}`);
+assert.equal(lock.version, pkg.version);
+assert.equal(lock.packages[''].version, pkg.version);
+const source = fs.readFileSync('src/const.ts', 'utf8');
+assert.ok(source.includes(`CARD_VERSION = '${tag}'`));

@@ -1,18 +1,35 @@
-name: Build
+name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
 
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v2
-
-      - uses: JasonEtco/upload-to-release@master
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          args: ./dist/scheduler-card.js text/javascript
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Verify release version
+        run: node scripts/verify-release.cjs
+      - run: npm run check
+      - name: Checksum
+        working-directory: dist
+        run: sha256sum scheduler-card.js > SHA256SUMS
+      - name: Publish release for HACS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME"
+          dist/scheduler-card.js dist/SHA256SUMS
+          --verify-tag
+          --title "LeonCode Scheduler Card $GITHUB_REF_NAME"
+          --notes-file RELEASE_NOTES.md

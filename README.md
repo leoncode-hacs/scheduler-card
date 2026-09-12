@@ -1,4 +1,4 @@
-# scheduler-card <!-- omit in TOC -->
+# LeonCode Scheduler Card <!-- omit in TOC -->
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)  
 
 - [scheduler-card ](#scheduler-card-)
@@ -52,51 +52,87 @@ See it in action:
 ![alt text](https://github.com/nielsfaber/scheduler-card/blob/main/screenshots/Demonstration.gif?raw=true "demonstration video")
 
 ## Installation
-<details>
-<summary>click to show installation instructions </summary>
 
-HACS installation:
+LeonCode Scheduler Card is the maintained LeonCode fork of
+[nielsfaber/scheduler-card](https://github.com/nielsfaber/scheduler-card), based on
+upstream v4.0.19. Requires Home Assistant **2026.6.0 or newer** and the existing
+[scheduler-component integration](https://github.com/nielsfaber/scheduler-component).
 
-Note: Ensure you have a www folder created as in config/www or the installation will succeed but fails silently
-1. Open the [HACS](https://hacs.xyz/) panel in HA and go to the 'Frontend' section.
-2. Search for scheduler-card and click download.
-3. Follow the instructions provided to complete the installation.
+### Install with HACS
 
-Note: Ensure to install [`https://github.com/nielsfaber/scheduler-component`](https://github.com/nielsfaber/scheduler-component) and add the integration in order for the scheduler to work properly.
+1. Open **HACS → Custom repositories**.
+2. Add `https://github.com/leoncode-hacs/scheduler-card` with type **Dashboard**
+   (called **Lovelace** in some HACS versions).
+3. Install **LeonCode Scheduler Card** and reload the browser completely.
+4. Add a card with `type: custom:scheduler-card`. Existing card YAML is compatible.
 
+HACS manages the JavaScript module at `/hacsfiles/scheduler-card/scheduler-card.js`.
+If resources are configured manually, register that URL as a JavaScript module.
 
-Manual installation:
+### Switching from the original Scheduler Card
 
-1. Download the latest release of `scheduler-card.js` [here](https://github.com/nielsfaber/scheduler-card/releases) and place it into `www/scheduler-card`.
-2. Follow the instructions [here](https://developers.home-assistant.io/docs/frontend/custom-ui/registering-resources/) to add the card to HA. Example URL: `/local/scheduler-card/scheduler-card.js?v=0`.
- 3. Add the card in the view where you want it to be shown by editing `ui-lovelace.yaml` (or use the card editor):
+**Install only one of the original card and this fork.** Both repositories use
+`scheduler-card` as the HACS installation folder and register the same custom
+elements. Parallel installations can overwrite or remove each other's files.
 
-  ```yaml
- type: custom:scheduler-card
- domains:
-   ...
- entities:
-   ...
-  ```
+1. Save your current card YAML, resource URL and installed original version.
+2. Add this custom repository in HACS, without installing it yet.
+3. Uninstall **only the original frontend card** (`nielsfaber/scheduler-card`)
+   through HACS. Keep the scheduler-component integration and all schedules.
+4. Install **LeonCode Scheduler Card** through HACS.
+5. Check that exactly one scheduler-card resource is registered, then fully
+   reload each browser or Companion App frontend. No Core restart is required.
 
-</details>
+To return to the original, uninstall the fork through HACS first, reinstall the
+original card, verify the single resource and reload. Do not delete schedules.
+
+### Automatic area names
+
+The fork displays labels such as **Bad · Thermostat** in the schedule overview,
+editor headings, entity picker, selected chips, conditions and card configuration.
+It uses the entity's area, falling back to the device's area. This includes Better
+Thermostat entities whose area is assigned to their device.
+
+- Explicit `customize.name` settings take priority.
+- Existing names beginning with the complete area name are preserved.
+- Missing registry data or unassigned areas retain the existing entity name.
+- Registry changes and renamed target entities refresh the displayed names.
+- Entity IDs, global friendly names and scheduled service calls are unchanged.
+
+Schedules with explicit titles keep those titles. Two identically named devices
+in the same area still need distinct entity names or `customize.name` values.
+
+### Manual installation
+
+Download `scheduler-card.js` from the
+[LeonCode release](https://github.com/leoncode-hacs/scheduler-card/releases/latest),
+copy it to `www/scheduler-card/`, and register
+`/local/scheduler-card/scheduler-card.js?v=4.1.0` as a JavaScript module.
+Remove the previous card resource before loading this one.
 
 ## Updating
 
-<details>
-<summary>click to show updating instructions </summary>
+New versioned GitHub releases appear as updates in HACS. Install the offered
+update there and reload the frontend. Only this fork should remain installed.
+For a manual installation, replace the JavaScript file from the new release and
+change the resource URL's version parameter.
 
-Updating via HACS:
-HACS should auto-remind you in the HACS tab when an update is available.
+### Development and releases
 
-Updating manually:
+Use Node.js 24 or newer. `npm ci` installs the locked dependencies;
+`npm run check` performs TypeScript checking, builds the bundle, and runs unit
+and DOM integration tests against that bundle.
 
-Use `git pull` for manual installation updates.
+For a release, update the version in `package.json`, `package-lock.json` and
+`src/const.ts`, run `npm run check`, and commit the generated
+`dist/scheduler-card.js` with the source changes. Push a matching `vMAJOR.MINOR.PATCH`
+tag. The Release workflow verifies version agreement, rebuilds and tests, and
+publishes `scheduler-card.js` plus `SHA256SUMS` as GitHub release assets.
 
-Since most browsers will cache the Lovelace card code, you can force a refresh of the browser by editing the entry in the Lovelace resources section, by updating the URL to `?v=(n+1)` (where `n` the current value).
+CI tests use a simulated DOM. They do not replace checking real Home Assistant
+pickers, dialogs and the installed HACS resource after installation.
 
-
-</details>
+The following usage documentation is inherited from the upstream project.
 
 ---
 
